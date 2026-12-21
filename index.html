@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>消失的商港</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600&family=Noto+Serif+TC:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <a class="skip-link" href="#lk-main">跳至展覽內容</a>
+
+  <!-- 頂部極細進度條（2px） -->
+  <div class="progress-rail" aria-hidden="true">
+    <div id="lk-progress" class="progress-fill"></div>
+  </div>
+
+  <!-- 頂部右側精簡工具列（每個現場可見：關於本展、重新開始） -->
+  <div id="lk-top-tools" class="top-tools" aria-label="展覽操作">
+    <button type="button" class="top-tool-btn" data-open-about="1">關於本展</button>
+    <button type="button" class="top-tool-btn" data-open-reset="1">重新開始</button>
+  </div>
+
+  <!-- 右側直排章節導覽（港 行 紙 街 拆 終） -->
+  <nav id="lk-rail" class="chapter-rail" aria-label="章節導覽">
+    <button type="button" class="rail-btn" data-jump="ch-s1" aria-label="第一現場：港">港</button>
+    <button type="button" class="rail-btn" data-jump="ch-s2" aria-label="第二現場：行">行</button>
+    <button type="button" class="rail-btn" data-jump="ch-s3" aria-label="第三現場：紙">紙</button>
+    <button type="button" class="rail-btn" data-jump="ch-s4" aria-label="第四現場：街">街</button>
+    <button type="button" class="rail-btn" data-jump="ch-s5" aria-label="第五現場：拆">拆</button>
+    <button type="button" class="rail-btn" data-jump="ch-finale" aria-label="終幕">終</button>
+  </nav>
+
+  <!-- 全展單頁連續捲動畫格容器 -->
+  <main id="lk-main" tabindex="-1">
+    <div id="ch-cover" class="story-chapter" data-chapter="cover"></div>
+    <div id="ch-s1" class="story-chapter" data-chapter="s1"></div>
+    <div id="ch-s2" class="story-chapter" data-chapter="s2"></div>
+    <div id="ch-s3" class="story-chapter" data-chapter="s3"></div>
+    <div id="ch-s4" class="story-chapter is-dark-chapter" data-chapter="s4"></div>
+    <div id="ch-s5" class="story-chapter is-dark-chapter" data-chapter="s5"></div>
+    <div id="ch-finale" class="story-chapter" data-chapter="finale"></div>
+  </main>
+
+  <div id="lk-modal" class="modal-root" hidden aria-hidden="true"></div>
+  <div id="lk-lightbox" class="lightbox-root" hidden aria-hidden="true"></div>
+
+  <script src="js/config.js"></script>
+  <script src="js/assets.js"></script>
+  <script src="js/data/copy.generated.js"></script>
+  <script src="js/core/state.js"></script>
+  <script src="js/core/ui.js"></script>
+  <script src="js/scenes/cold_open.js"></script>
+  <script src="js/scenes/s1_port.js"></script>
+  <script src="js/scenes/s2_guilds.js"></script>
+  <script src="js/scenes/s3_paper.js"></script>
+  <script src="js/scenes/s4_street.js"></script>
+  <script src="js/scenes/s5_demolish.js"></script>
+  <script src="js/scenes/finale.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

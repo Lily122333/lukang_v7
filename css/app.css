@@ -1,0 +1,2690 @@
+/* ==========================================================================
+   消失的商港｜StoryMaps 式單頁全螢幕畫格視覺系統
+   底色僅兩種：紙色 #f3efe7、墨色 #171513
+   強調色僅一種：朱紅 #a33a25
+   全站僅五種版型：.frame-cover / .frame-media / .frame-sidecar / .frame-stage / .frame-text
+   禁止：卡片、框線盒子、陰影、圓角卡片、米色厚框、徽章、方格紙背景、emoji
+   ========================================================================== */
+
+:root {
+  --paper: #f3efe7;
+  --ink-bg: #171513;
+  --red: #a33a25;
+
+  --ink: #1d1a17;
+  --muted: #6b645b;
+  --ink-light: #f1ece3;
+  --muted-light: #a39b8f;
+
+  --hairline: rgba(29, 26, 23, 0.14);
+  --hairline-dark: rgba(241, 236, 227, 0.16);
+  --serif: 'Noto Serif TC', Georgia, serif;
+  --sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 17px;
+  line-height: 1.9;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  overflow-x: clip;
+}
+
+img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+button, input {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+}
+
+button:focus-visible,
+[tabindex]:focus-visible,
+summary:focus-visible,
+input:focus-visible {
+  outline: 2px solid var(--red);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: -120px;
+  left: 16px;
+  z-index: 200;
+  padding: 8px 14px;
+  background: var(--ink-bg);
+  color: var(--ink-light);
+  text-decoration: none;
+  font-size: 14px;
+}
+.skip-link:focus { top: 12px; }
+
+/* 罕見字「𥴊」向量字形 */
+.rare-glyph {
+  display: inline-block;
+  width: 1em;
+  height: 1em;
+  vertical-align: -0.14em;
+  overflow: visible;
+}
+
+/* ==========================================================================
+   全域導覽：頂部 2px 進度條 ＋ 右側直排章節導覽（港 行 紙 街 拆 終）
+   ========================================================================== */
+
+.progress-rail {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  z-index: 90;
+  background: transparent;
+  pointer-events: none;
+}
+
+.progress-fill {
+  width: 100%;
+  height: 100%;
+  background: var(--red);
+  transform-origin: left center;
+  transform: scaleX(0);
+  transition: transform 80ms linear;
+}
+
+.top-tools {
+  position: fixed;
+  top: 14px;
+  right: 22px;
+  z-index: 85;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+
+.top-tool-btn {
+  font-family: var(--sans);
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+  padding: 2px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.top-tool-btn:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+
+.top-tools.is-on-dark .top-tool-btn {
+  color: var(--muted-light);
+}
+
+.top-tools.is-on-dark .top-tool-btn:hover {
+  color: var(--ink-light);
+  border-bottom-color: var(--ink-light);
+}
+
+.modal-foot {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 24px;
+  margin-top: 28px;
+  padding-top: 16px;
+  border-top: 1px solid var(--hairline);
+}
+
+.colophon-actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.chapter-rail {
+  position: fixed;
+  right: 22px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 80;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  align-items: center;
+}
+
+.rail-btn {
+  font-family: var(--serif);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1;
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  transition: color 0.25s ease, transform 0.25s ease;
+  position: relative;
+}
+
+.rail-btn:hover {
+  color: var(--ink);
+}
+
+.rail-btn.is-active {
+  color: var(--red);
+  transform: scale(1.18);
+}
+
+.rail-btn.is-active::after {
+  content: '';
+  position: absolute;
+  right: -8px;
+  top: 50%;
+  width: 6px;
+  height: 1px;
+  background: var(--red);
+}
+
+.chapter-rail.is-on-dark .rail-btn {
+  color: var(--muted-light);
+}
+.chapter-rail.is-on-dark .rail-btn:hover {
+  color: var(--ink-light);
+}
+.chapter-rail.is-on-dark .rail-btn.is-active {
+  color: var(--red);
+}
+
+/* ==========================================================================
+   章節底色系統（僅紙色 #f3efe7 與墨色 #171513）與畫格淡入
+   ========================================================================== */
+
+.story-chapter {
+  background: var(--paper);
+  color: var(--ink);
+  transition: background-color 0.9s ease, color 0.9s ease;
+}
+
+.story-chapter.is-dark-chapter {
+  background: var(--ink-bg);
+  color: var(--ink-light);
+}
+
+.story-frame {
+  position: relative;
+  width: 100%;
+  opacity: 0.15;
+  transition: opacity 0.4s ease;
+}
+
+.story-frame.is-visible {
+  opacity: 1;
+}
+
+/* 單純文字操作連結（無盒子、無底色、無陰影） */
+.text-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--sans);
+  font-size: 15px;
+  color: var(--muted);
+  padding: 6px 0;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.text-action:hover {
+  color: var(--ink);
+  border-bottom-color: var(--ink);
+}
+.text-action.is-accent {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+.is-dark-chapter .text-action,
+.is-dark .text-action {
+  color: var(--muted-light);
+}
+.is-dark-chapter .text-action:hover,
+.is-dark .text-action:hover {
+  color: var(--ink-light);
+  border-bottom-color: var(--ink-light);
+}
+.is-dark-chapter .text-action.is-accent,
+.is-dark .text-action.is-accent {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+/* 展品標籤（全站統一 13px，細字重，靠左，無底色無框線） */
+.exhibit-tag {
+  display: block;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.is-dark-chapter .exhibit-tag,
+.is-dark .exhibit-tag,
+.is-photo-cover .exhibit-tag {
+  color: var(--muted-light);
+}
+
+/* 素淨可點擊放大史料圖片（不裁切、無厚框、無陰影） */
+.plain-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.plain-zoom {
+  display: inline-block;
+  cursor: zoom-in;
+}
+
+.plain-fig .exhibit-tag {
+  align-self: flex-start;
+}
+
+.media-missing {
+  padding: 40px 24px;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   版型一：章節扉頁 (.frame-cover)
+   ========================================================================== */
+
+.frame-cover {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 88px 96px 88px 88px;
+  overflow: hidden;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.frame-cover.is-dark {
+  background: var(--ink-bg);
+  color: var(--ink-light);
+}
+
+.frame-cover.is-photo-cover {
+  background: var(--ink-bg);
+  color: var(--ink-light);
+}
+
+.cover-backdrop {
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  z-index: 0;
+}
+
+.cover-scrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    rgba(23, 21, 19, 0.88) 0%,
+    rgba(23, 21, 19, 0.62) 48%,
+    rgba(23, 21, 19, 0.28) 100%
+  );
+  z-index: 1;
+}
+
+.cover-inner {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 48px;
+}
+
+.cover-char {
+  writing-mode: vertical-rl;
+  font-family: var(--serif);
+  font-size: clamp(48px, 7vw, 104px);
+  font-weight: 700;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  color: var(--red);
+  margin: 0;
+  padding-right: 28px;
+  border-right: 1px solid var(--hairline);
+}
+
+.frame-cover.is-dark .cover-char,
+.frame-cover.is-photo-cover .cover-char {
+  color: var(--ink-light);
+  border-right-color: var(--hairline-dark);
+}
+
+.cover-copy {
+  max-width: 560px;
+}
+
+.cover-title {
+  font-family: var(--serif);
+  font-size: clamp(32px, 3.6vw, 48px);
+  font-weight: 600;
+  line-height: 1.3;
+  letter-spacing: 0.03em;
+  margin: 0 0 20px;
+}
+
+.cover-lead {
+  font-size: 18px;
+  line-height: 1.9;
+  margin: 0;
+  color: var(--muted);
+}
+
+.frame-cover.is-dark .cover-lead {
+  color: var(--muted-light);
+}
+
+.frame-cover.is-photo-cover .cover-lead {
+  color: rgba(241, 236, 227, 0.9);
+}
+
+/* 第三現場純紙色扉頁：移除附圖與導言後居中對齊 */
+.s3-cover .cover-inner {
+  grid-template-columns: auto auto;
+  justify-content: center;
+  gap: 44px;
+}
+
+.s3-cover .cover-copy {
+  max-width: none;
+}
+
+.s3-cover .cover-title {
+  margin: 0;
+}
+
+/* ==========================================================================
+   版型二：全幅媒體 (.frame-media)
+   僅用於高解析度素材，不裁切史料，左下角 2–3 行文字與展品標籤
+   ========================================================================== */
+
+.frame-media {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+  overflow: hidden;
+  padding: 0;
+}
+
+.media-canvas {
+  position: relative;
+  width: 100%;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+}
+
+.media-img {
+  display: block;
+  max-width: 100%;
+  max-height: 100svh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* 高寬比橫幅高解析照片滿寬呈現（仍維持原比例完全不裁切） */
+.frame-media.is-landscape .media-img {
+  width: 100%;
+  height: auto;
+  max-height: 100svh;
+  object-fit: contain;
+}
+
+.media-scrim {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 44%;
+  background: linear-gradient(
+    180deg,
+    rgba(23, 21, 19, 0) 0%,
+    rgba(23, 21, 19, 0.56) 46%,
+    rgba(23, 21, 19, 0.84) 100%
+  );
+  pointer-events: none;
+}
+
+.media-overlay {
+  position: absolute;
+  left: clamp(28px, 6vw, 88px);
+  bottom: clamp(32px, 6vh, 68px);
+  max-width: 540px;
+  z-index: 2;
+  color: var(--ink-light);
+}
+
+.media-overlay h2 {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 600;
+  line-height: 1.3;
+  margin: 0 0 12px;
+  color: var(--ink-light);
+}
+
+.media-overlay p {
+  font-size: 17px;
+  line-height: 1.85;
+  margin: 0 0 14px;
+  color: var(--ink-light);
+}
+
+.media-overlay .exhibit-tag {
+  color: var(--muted-light);
+}
+
+/* 封面首幀（滿版帆船 cover＋center 70%、左上天空淡紙色漸層與標題、右下小字標籤） */
+.frame-media.is-hero-cover {
+  height: 100svh;
+  min-height: 100svh;
+  background: var(--paper);
+}
+
+.frame-media.is-hero-cover .media-canvas {
+  width: 100%;
+  height: 100svh;
+  min-height: 100svh;
+  overflow: hidden;
+}
+
+.hero-cover-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  max-width: none;
+  max-height: none;
+  object-fit: cover;
+  object-position: center 70%;
+}
+
+.frame-media.is-hero-cover .media-canvas::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(
+    ellipse 48% 36% at 18% 12%,
+    rgba(243, 239, 231, 0.52) 0%,
+    rgba(243, 239, 231, 0.24) 55%,
+    rgba(243, 239, 231, 0) 100%
+  );
+  pointer-events: none;
+  z-index: 1;
+}
+
+.hero-title-block {
+  position: absolute;
+  left: 6%;
+  top: 7%;
+  max-width: 36%;
+  z-index: 2;
+}
+
+.hero-title-block h1 {
+  font-family: var(--serif);
+  font-size: clamp(56px, 5.2vw, 86px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  margin: 0 0 10px;
+  color: var(--ink);
+}
+
+.hero-title-block .hero-sub {
+  font-family: var(--serif);
+  font-size: clamp(16px, 1.5vw, 21px);
+  line-height: 1.5;
+  margin: 0;
+  color: var(--ink);
+}
+
+.hero-corner-tag {
+  position: absolute;
+  right: 24px;
+  bottom: 20px;
+  z-index: 2;
+  font-size: 13px;
+  color: var(--ink);
+}
+
+/* 肖像高解析照片（元昌行、長源醫院）改以左右舒展留白呈現，不把文字壓黑底蓋滿紙色 */
+.frame-media.is-portrait-plate .media-canvas {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  align-items: center;
+  padding: 56px 96px 56px 72px;
+  gap: 56px;
+}
+
+.frame-media.is-portrait-plate .media-img {
+  max-height: 86svh;
+  margin: 0 auto;
+}
+
+.frame-media.is-portrait-plate .media-scrim {
+  display: none;
+}
+
+.frame-media.is-portrait-plate .media-overlay {
+  position: static;
+  color: var(--ink);
+  max-width: 460px;
+}
+
+.frame-media.is-portrait-plate .media-overlay h2,
+.frame-media.is-portrait-plate .media-overlay p {
+  color: var(--ink);
+}
+
+.frame-media.is-portrait-plate .media-overlay .exhibit-tag {
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   版型三：側欄 Sidecar (.frame-sidecar)
+   左 60% 固定媒體，右 40% 隨捲動推進的文字段落
+   ========================================================================== */
+
+.frame-sidecar {
+  display: flex;
+  align-items: flex-start;
+  width: 100%;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.is-dark-chapter .frame-sidecar,
+.frame-sidecar.is-dark {
+  background: var(--ink-bg);
+  color: var(--ink-light);
+}
+
+.is-light-override.frame-sidecar {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.sc-media {
+  position: sticky;
+  top: 0;
+  width: 60%;
+  height: 100vh;
+  flex: 0 0 60%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  padding: 40px 44px;
+}
+
+.sc-slide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 48px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 0.24s ease, visibility 0.24s ease;
+}
+
+.sc-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.sc-slide img {
+  max-height: 78vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+.sc-slide .exhibit-tag {
+  margin-top: 14px;
+}
+
+.sc-narrative {
+  width: 40%;
+  flex: 0 0 40%;
+  /* 上方留白：第一段文字捲到畫面中央時，左側圖片／展牌剛好固定並與文字對齊；
+     底部留白：最後一段文字捲到畫面中央時，左側仍固定在畫面上 */
+  padding: 11vh 80px 28vh 44px;
+}
+
+.sc-step {
+  min-height: 78vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 48px 0;
+  opacity: 0.62;
+  transition: opacity 0.35s ease;
+}
+
+.sc-step.is-active,
+.sc-step.is-always-clear {
+  opacity: 1;
+}
+
+.sc-step h2 {
+  font-family: var(--serif);
+  font-size: clamp(28px, 2.8vw, 38px);
+  font-weight: 600;
+  line-height: 1.32;
+  margin: 0 0 18px;
+}
+
+.sc-step h3 {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  line-height: 1.4;
+  margin: 0 0 14px;
+}
+
+.sc-step p {
+  font-size: 17px;
+  line-height: 1.9;
+  margin: 0 0 16px;
+}
+
+.sc-step p:last-child {
+  margin-bottom: 0;
+}
+
+.sc-step-sub {
+  color: var(--muted);
+}
+
+.is-dark-chapter .sc-step-sub,
+.frame-sidecar.is-dark .sc-step-sub {
+  color: var(--muted-light);
+}
+
+.is-light-override .sc-step-sub {
+  color: var(--muted);
+}
+
+/* ==========================================================================
+   版型四：互動台 (.frame-stage)
+   全螢幕極簡互動畫面，僅下方一行操作提示
+   ========================================================================== */
+
+.frame-stage {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 40px 80px 32px 48px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.is-dark-chapter .frame-stage,
+.frame-stage.is-dark {
+  background: var(--ink-bg);
+  color: var(--ink-light);
+}
+
+.stage-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  width: 100%;
+  max-width: 1320px;
+  margin: 0 auto;
+}
+
+.stage-hint {
+  margin: 18px auto 0;
+  text-align: center;
+  font-size: 13px;
+  color: var(--muted);
+  letter-spacing: 0.04em;
+}
+
+.is-dark-chapter .stage-hint,
+.frame-stage.is-dark .stage-hint {
+  color: var(--muted-light);
+}
+
+/* ==========================================================================
+   版型五：文字畫格 (.frame-text)
+   整頁一段引文或一句話，大字置中，大量留白
+   ========================================================================== */
+
+.frame-text {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 96px 88px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.frame-text.is-dark {
+  background: var(--ink-bg);
+  color: var(--ink-light);
+}
+
+.text-inner {
+  width: 100%;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+.text-inner.is-wide {
+  max-width: 1020px;
+}
+
+.text-lead {
+  font-family: var(--serif);
+  font-size: clamp(22px, 2.5vw, 32px);
+  line-height: 1.75;
+  margin: 0 0 28px;
+}
+
+.text-question {
+  font-family: var(--serif);
+  font-size: clamp(24px, 2.8vw, 36px);
+  font-weight: 600;
+  line-height: 1.65;
+  color: var(--red);
+  margin: 0;
+}
+
+.text-quote {
+  font-family: var(--serif);
+  font-size: clamp(24px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.7;
+  margin: 0 0 24px;
+}
+
+.text-plain {
+  font-size: 17px;
+  line-height: 1.9;
+  color: var(--muted);
+  margin: 0 0 18px;
+}
+
+.text-switch {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+
+.sw-btn {
+  font-family: var(--serif);
+  font-size: 18px;
+  color: var(--muted);
+  padding-bottom: 4px;
+  border-bottom: 1px solid transparent;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+
+.sw-btn.is-on {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+.sw-sep {
+  color: var(--muted);
+  opacity: 0.4;
+}
+
+/* 兩欄純文字對照（雙重壓力、官方與商民立場）——無卡片、無邊框，僅靠留白與對齊 */
+.two-col-text {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 64px;
+  margin-top: 40px;
+}
+
+.two-col-text h3 {
+  font-family: var(--serif);
+  font-size: 24px;
+  font-weight: 600;
+  margin: 0 0 14px;
+  color: var(--ink);
+}
+
+.two-col-text p {
+  font-size: 17px;
+  line-height: 1.9;
+  margin: 0;
+  color: var(--muted);
+}
+
+.closing-statement {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3.6vw, 44px);
+  font-weight: 600;
+  line-height: 1.65;
+  text-align: center;
+  margin: 0;
+}
+
+/* 結束頁（展名、團隊、可展開參考資料） */
+.colophon {
+  text-align: left;
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+.colophon-title {
+  font-family: var(--serif);
+  font-size: clamp(28px, 3vw, 38px);
+  font-weight: 600;
+  margin: 0 0 10px;
+}
+
+.colophon-team {
+  font-size: 16px;
+  color: var(--muted);
+  margin: 0 0 36px;
+}
+
+.refs-details {
+  border-top: 1px solid var(--hairline);
+  padding-top: 18px;
+  margin-bottom: 36px;
+}
+
+.refs-details summary {
+  font-family: var(--serif);
+  font-size: 18px;
+  cursor: pointer;
+  list-style: none;
+  color: var(--ink);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.refs-details summary::-webkit-details-marker { display: none; }
+
+.refs-details summary::after {
+  content: '＋';
+  color: var(--red);
+  font-family: var(--sans);
+}
+
+.refs-details[open] summary::after {
+  content: '−';
+}
+
+.refs-list {
+  margin: 20px 0 0;
+  padding-left: 20px;
+  font-size: 15px;
+  line-height: 1.85;
+  color: var(--muted);
+}
+
+.refs-list li {
+  margin-bottom: 6px;
+}
+
+.refs-list strong {
+  color: var(--ink);
+  font-weight: 500;
+}
+
+/* ==========================================================================
+   第一現場・港：地圖比對互動台 ＋ 側欄連動地圖 ＋ ?align=1 工具
+   ========================================================================== */
+
+.s1-top-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin: 0 auto 14px;
+}
+
+.s1-bottom-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 18px;
+  margin: 14px auto 0;
+}
+
+.s1-bottom-bar .stage-hint {
+  margin: 0;
+  text-align: left;
+  flex: 1 1 320px;
+}
+
+.s1-tabs {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+}
+
+.s1-tab {
+  font-size: 15px;
+  color: var(--muted);
+  padding: 4px 0;
+  border-bottom: 1px solid transparent;
+}
+
+.s1-tab.is-on {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+.s1-right-ctrls {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.s1-alpha-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 13px;
+  color: var(--muted);
+}
+
+.s1-alpha-ctrl[hidden] { display: none; }
+
+.s1-alpha-range {
+  width: 140px;
+  accent-color: var(--red);
+}
+
+.s1-coast-btn {
+  font-size: 14px;
+  color: var(--muted);
+  padding-bottom: 2px;
+  border-bottom: 1px solid transparent;
+}
+
+.s1-coast-btn.is-on {
+  color: var(--red);
+  border-bottom-color: var(--red);
+}
+
+.s1-stage {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 3 / 2;
+  max-height: 76vh;
+  margin: 0 auto;
+  overflow: hidden;
+  background: var(--ink-bg);
+  touch-action: none;
+  user-select: none;
+  cursor: ew-resize;
+}
+
+.s1-stage.is-zoomed {
+  cursor: grab;
+}
+
+.s1-stage.is-zoomed.is-panning {
+  cursor: grabbing;
+}
+
+.s1-world {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.s1-world.is-smooth {
+  transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.s1-map-img {
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  pointer-events: none;
+}
+
+.s1-past-clip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.s1-past-img {
+  position: absolute;
+  top: 0;
+  left: 0;
+  max-width: none;
+  transform-origin: 0 0;
+  pointer-events: none;
+}
+
+.s1-world-svg {
+  pointer-events: none;
+}
+
+.s1-overlay-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.s1-coast-halo {
+  fill: none;
+  stroke: rgba(23, 21, 19, 0.72);
+  stroke-width: 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.s1-coast-path {
+  fill: none;
+  stroke: var(--red);
+  stroke-width: 3.2;
+  stroke-dasharray: 10 7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.s1-coast-lbl-halo {
+  font-family: var(--sans);
+  font-size: 24px;
+  font-weight: 600;
+  fill: none;
+  stroke: rgba(23, 21, 19, 0.85);
+  stroke-width: 6;
+  paint-order: stroke;
+}
+
+.s1-coast-lbl {
+  font-family: var(--sans);
+  font-size: 24px;
+  font-weight: 600;
+  fill: var(--ink-light);
+}
+
+.s1-era-mark {
+  position: absolute;
+  top: 14px;
+  z-index: 4;
+  font-family: var(--serif);
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  color: var(--ink-light);
+  background: rgba(23, 21, 19, 0.72);
+  padding: 3px 9px;
+  pointer-events: none;
+}
+
+.s1-era-mark.is-left { left: 14px; }
+.s1-era-mark.is-right { right: 14px; }
+
+.s1-swipe-line {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--red);
+  z-index: 5;
+  pointer-events: none;
+}
+
+.s1-swipe-hit {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 32px;
+  transform: translateX(-50%);
+  z-index: 6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  pointer-events: auto;
+  cursor: ew-resize;
+  touch-action: none;
+}
+
+.s1-swipe-hit:focus-visible {
+  outline: none;
+}
+
+.s1-swipe-hit:focus-visible .s1-swipe-knob {
+  box-shadow: 0 0 0 3px rgba(163, 58, 37, 0.32), 0 2px 8px rgba(23, 21, 19, 0.35);
+}
+
+.s1-swipe-knob {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--red);
+  border: 2px solid var(--paper);
+  box-shadow: 0 2px 8px rgba(23, 21, 19, 0.35);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  pointer-events: none;
+}
+
+.s1-swipe-knob span {
+  width: 1px;
+  height: 11px;
+  background: var(--ink-light);
+}
+
+.s1-loupe-ring {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--red);
+  border-radius: 50%;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.s1-loupe-lbl {
+  position: absolute;
+  top: -24px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 12px;
+  color: var(--ink-light);
+  background: rgba(23, 21, 19, 0.78);
+  padding: 1px 7px;
+}
+
+.s1-zoom-ctrl {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.s1-zbtn {
+  background: transparent;
+  color: var(--ink);
+  border: 1px solid var(--hairline);
+  font-size: 14px;
+  line-height: 1;
+  padding: 6px 11px;
+  cursor: pointer;
+  transition: border-color 0.2s ease, color 0.2s ease, background 0.2s ease;
+}
+
+.s1-zbtn:hover {
+  border-color: var(--red);
+  color: var(--red);
+}
+
+.s1-zbtn[hidden] { display: none; }
+
+/* 三塊展板共同容器與大標題（統一靠左切齊同一垂直線、墨色 #1d1a17 與朱紅 #a33a25 雙色體系） */
+.board-inner {
+  width: 100%;
+  max-width: 1140px;
+  margin: 0 auto;
+}
+
+.board-heading {
+  font-family: var(--serif);
+  font-size: clamp(32px, 3vw, 42px);
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  line-height: 1.25;
+  color: #1d1a17;
+  text-align: left;
+  margin: 0 0 36px;
+}
+
+/* 第一現場：獨立全屏展板「小引子一府二鹿三艋舺 ＋ 放大三段主角」（無圖片） */
+.s1-reasons-frame {
+  min-height: 100svh;
+  padding: 64px 88px;
+}
+
+.s1-reasons-inner {
+  width: 100%;
+  max-width: 1180px;
+  margin: 0 auto;
+}
+
+.s1-hero-quote {
+  text-align: center;
+  margin: 0 0 48px;
+}
+
+.s1-hero-phrase {
+  font-family: var(--serif);
+  font-size: 30px;
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+  color: rgba(29, 26, 23, 0.8);
+  margin: 0;
+}
+
+.s1-hero-rule {
+  display: block;
+  width: 32px;
+  height: 1px;
+  background: #a33a25;
+  margin: 18px auto 0;
+}
+
+.s1-three-cols {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 64px;
+  align-items: start;
+}
+
+.s1-reason-col h3 {
+  font-family: var(--serif);
+  font-size: 34px;
+  font-weight: 600;
+  line-height: 1.3;
+  color: #a33a25;
+  padding-bottom: 16px;
+  margin: 0 0 20px;
+  border-bottom: 1px solid rgba(29, 26, 23, 0.2);
+}
+
+.s1-reason-col p {
+  font-size: 19.5px;
+  line-height: 1.9;
+  color: #1d1a17;
+  margin: 0;
+}
+
+/* ?align=1 團隊控制點微調工具（僅 URL 帶 ?align=1 時載入） */
+.s1-align-panel {
+  margin-top: 28px;
+  padding-top: 24px;
+  border-top: 1px solid var(--hairline);
+}
+
+.al-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.al-head h3 {
+  font-family: var(--serif);
+  margin: 0 0 4px;
+}
+
+.al-actions {
+  display: flex;
+  gap: 18px;
+}
+
+.al-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 16px;
+}
+
+.al-map-box {
+  position: relative;
+  cursor: crosshair;
+  margin-top: 6px;
+}
+
+.al-map-box.is-target {
+  outline: 2px solid var(--red);
+}
+
+.al-coast-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+.al-warn {
+  margin: 0 0 16px;
+  padding: 10px 14px;
+  border-left: 3px solid var(--red);
+  color: var(--red);
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.al-check {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.al-check input {
+  accent-color: var(--red);
+}
+
+.al-pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 22px;
+  height: 22px;
+  background: var(--ink-bg);
+  color: var(--ink-light);
+  font-size: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.al-pin.is-act {
+  background: var(--red);
+}
+
+.al-row {
+  display: grid;
+  grid-template-columns: 28px minmax(140px, 1fr) auto auto auto auto;
+  gap: 12px;
+  align-items: center;
+  padding: 6px 0;
+  border-bottom: 1px solid var(--hairline);
+  font-size: 13px;
+}
+
+.al-name {
+  border: 0;
+  border-bottom: 1px solid var(--hairline);
+  background: transparent;
+  padding: 2px 4px;
+}
+
+.al-out {
+  width: 100%;
+  margin-top: 12px;
+  font-family: monospace;
+  font-size: 12px;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid var(--hairline);
+  padding: 12px 0;
+}
+
+/* ==========================================================================
+   第二現場・行：鹿港八郊分工（古籍界欄式直排展板，雙線外框＋八欄由右往左讀）
+   ========================================================================== */
+
+.s2-guilds-frame {
+  min-height: 100svh;
+  padding: 56px 88px;
+}
+
+.s2-guilds-frame .board-heading {
+  margin-bottom: 24px;
+}
+
+.book-frame-outer {
+  border: 2px solid #1d1a17;
+  padding: 4px;
+  background: transparent;
+}
+
+.book-frame-inner {
+  border: 1px solid #1d1a17;
+  background: transparent;
+}
+
+.book-columns {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  direction: rtl;
+}
+
+.book-col {
+  direction: ltr;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 28px 10px 24px;
+}
+
+.book-col + .book-col {
+  border-right: 1px solid rgba(29, 26, 23, 0.2);
+}
+
+.book-guild-name {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--serif);
+  font-size: 42px;
+  font-weight: 600;
+  line-height: 1.05;
+  letter-spacing: 0.08em;
+  color: #1d1a17;
+  margin: 0;
+}
+
+.book-guild-name .rare-glyph {
+  display: block;
+  width: 1em;
+  height: 1em;
+  flex-shrink: 0;
+  vertical-align: middle;
+  margin-bottom: 0.08em;
+}
+
+.book-guild-hall {
+  writing-mode: vertical-rl;
+  text-orientation: upright;
+  font-family: var(--serif);
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  color: #a33a25;
+  line-height: 1.2;
+  margin: 14px 0 0;
+}
+
+.book-guild-desc {
+  writing-mode: vertical-rl;
+  font-family: var(--serif);
+  font-size: 16px;
+  line-height: 1.9;
+  color: #1d1a17;
+  font-feature-settings: "vert" 1, "vrt2" 1;
+  height: 390px;
+  margin: 22px 0 0;
+}
+
+/* ==========================================================================
+   第三現場・紙：交船單亮起紅框 ＋ 三商號側欄
+   ========================================================================== */
+
+.doc-stage-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.doc-frame {
+  position: relative;
+  display: inline-block;
+  max-width: min(100%, 320px);
+}
+
+.doc-frame img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.doc-spot {
+  position: absolute;
+  border: 2px solid var(--red);
+  background: rgba(163, 58, 37, 0.08);
+  pointer-events: none;
+}
+
+.doc-spot-num {
+  position: absolute;
+  top: -11px;
+  left: -11px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--red);
+  color: #ffffff;
+  font-family: var(--sans);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 22px;
+  text-align: center;
+}
+
+.s3-doc-merged {
+  min-height: 100svh;
+  padding: 64px 72px;
+}
+
+.s3-doc-merged .text-inner.is-wide {
+  max-width: 1240px;
+}
+
+.s3-merged-grid {
+  display: grid;
+  grid-template-columns: minmax(260px, 340px) minmax(0, 1fr);
+  gap: 56px;
+  align-items: start;
+}
+
+.s3-merged-media {
+  display: flex;
+  justify-content: center;
+}
+
+.s3-guide-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px 32px;
+  padding-bottom: 24px;
+  border-bottom: 1px solid var(--hairline);
+}
+
+.s3-guide-item h3 {
+  font-family: var(--serif);
+  font-size: 19px;
+  font-weight: 600;
+  margin: 0 0 6px;
+  color: var(--ink);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.s3-guide-no {
+  color: var(--red);
+  font-weight: 700;
+}
+
+.s3-guide-item p {
+  font-size: 15px;
+  line-height: 1.8;
+  color: var(--ink);
+  margin: 0;
+}
+
+.s3-guide-trans {
+  margin-top: 22px;
+}
+
+.s3-guide-trans h3 {
+  font-family: var(--serif);
+  font-size: 20px;
+  font-weight: 600;
+  margin: 6px 0 10px;
+  color: var(--ink);
+}
+
+.merchant-sub {
+  font-size: 14px;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  margin: -6px 0 18px;
+}
+
+.doc-trans {
+  font-family: var(--serif);
+  font-size: 18px;
+  line-height: 1.9;
+  margin: 0 0 18px;
+}
+
+.merchant-crop-img {
+  width: 220px;
+  height: 340px;
+  background-repeat: no-repeat;
+  background-size: 200% auto;
+  background-position: 96% 14%;
+  cursor: zoom-in;
+}
+
+.merchant-typo-plate {
+  width: 100%;
+  max-width: 440px;
+  padding: 28px 0;
+  border-top: 2px solid var(--hairline);
+  border-bottom: 1px solid var(--hairline);
+}
+
+.merchant-typo-plate span {
+  display: block;
+  font-size: 13px;
+  color: var(--red);
+  letter-spacing: 0.14em;
+  margin-bottom: 10px;
+}
+
+.merchant-typo-plate h3 {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4vw, 52px);
+  font-weight: 700;
+  margin: 0 0 10px;
+  line-height: 1.2;
+}
+
+.merchant-typo-plate p {
+  margin: 0;
+  font-size: 15px;
+  color: var(--muted);
+}
+
+/* 第三現場：讀出交船單上的蘇州碼（左右兩欄置中：左欄水平與垂直置中，右欄交船單＋左外側不穿墨跡標註） */
+.s3-suzhou-frame {
+  min-height: 100svh;
+  padding: 64px 72px;
+}
+
+.s3-sz-two-col {
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 540px) auto;
+  justify-content: center;
+  gap: 64px;
+  align-items: center;
+}
+
+.s3-sz-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.s3-sz-head {
+  text-align: center;
+  margin-bottom: 28px;
+}
+
+.s3-sz-head .board-heading {
+  margin: 0 0 12px;
+  text-align: center;
+}
+
+.s3-sz-lead {
+  font-size: 17px;
+  line-height: 1.75;
+  color: rgba(29, 26, 23, 0.7);
+  margin: 0;
+  text-align: center;
+}
+
+.s3-sz-table-wrap {
+  width: 100%;
+  border-top: 1px solid rgba(29, 26, 23, 0.2);
+  border-bottom: 1px solid rgba(29, 26, 23, 0.2);
+  padding: 24px 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+.s3-sz-row {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  width: 100%;
+}
+
+.s3-sz-col {
+  flex: 0 0 calc(100% / 6);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.s3-sz-col strong {
+  font-family: var(--serif);
+  font-size: 44px;
+  font-weight: 500;
+  line-height: 1.15;
+  color: #1d1a17;
+}
+
+.s3-sz-col small {
+  font-size: 15px;
+  color: rgba(29, 26, 23, 0.7);
+}
+
+.fold-more.s3-sz-more {
+  width: 100%;
+  margin-top: 24px;
+  border-top: 0;
+  padding-top: 0;
+  text-align: center;
+}
+
+.fold-more.s3-sz-more summary {
+  justify-content: center;
+}
+
+.fold-more.s3-sz-more .fold-more-body {
+  max-width: 480px;
+  margin: 14px auto 0;
+  text-align: left;
+}
+
+.fold-more.s3-sz-more .fold-more-body p {
+  color: rgba(29, 26, 23, 0.7);
+}
+
+.s3-sz-right {
+  display: flex;
+  justify-content: flex-start;
+  padding-left: 138px;
+}
+
+.s3-sz-doc-fig {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.s3-sz-doc-box {
+  position: relative;
+  display: inline-block;
+}
+
+.s3-sz-doc-box img {
+  height: 660px;
+  width: auto;
+  display: block;
+}
+
+.s3-sz-mark {
+  position: absolute;
+  left: 68%;
+  top: 67%;
+  width: 24%;
+  height: 10%;
+  border: 1.5px solid #a33a25;
+  background: rgba(163, 58, 37, 0.1);
+  pointer-events: none;
+}
+
+.s3-sz-callout-left {
+  position: absolute;
+  right: 100%;
+  top: 72%;
+  transform: translateY(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.s3-sz-callout-line {
+  display: inline-block;
+  width: 24px;
+  height: 1px;
+  background: #a33a25;
+  flex-shrink: 0;
+}
+
+.s3-sz-callout-text {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #a33a25;
+  text-align: right;
+  white-space: nowrap;
+}
+
+.s3-sz-loc-cap {
+  font-size: 13px;
+  letter-spacing: 0.04em;
+  color: rgba(29, 26, 23, 0.7);
+  white-space: nowrap;
+}
+
+/* 展開說明（極簡細線，用於十宜樓、施進益古厝與市區改正完整脈絡） */
+.fold-more {
+  margin-top: 18px;
+  border-top: 1px solid var(--hairline);
+  padding-top: 14px;
+}
+
+.is-dark .fold-more,
+.is-dark-chapter .fold-more {
+  border-top-color: var(--hairline-dark);
+}
+
+.fold-more summary {
+  font-size: 15px;
+  color: var(--red);
+  cursor: pointer;
+  list-style: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.fold-more summary::-webkit-details-marker { display: none; }
+.fold-more summary::after { content: '＋'; }
+.fold-more[open] summary::after { content: '−'; }
+
+.fold-more-body {
+  margin-top: 14px;
+}
+
+.fold-more-body p {
+  font-size: 16px;
+  line-height: 1.9;
+  margin: 0 0 14px;
+}
+
+/* 第五現場：側欄剪報放大提示、雙圖堆疊、兩種觀點並陳縮圖與結尾 */
+.clip-btn {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  cursor: zoom-in;
+  max-width: 100%;
+}
+
+.clip-btn img {
+  max-height: 70vh;
+  width: auto;
+  max-width: 100%;
+  object-fit: contain;
+}
+
+.clip-pair {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+}
+
+.clip-pair .clip-btn img {
+  max-height: 34vh;
+}
+
+.stance-thumbs {
+  display: flex;
+  gap: 16px;
+  margin-top: 18px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+
+.stance-thumb {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+  cursor: zoom-in;
+}
+
+.stance-thumb img {
+  height: 112px;
+  width: auto;
+  max-width: 220px;
+  object-fit: contain;
+}
+
+/* 第四現場在地商民眼裡：暖色調屋頂照 */
+.eye-photo-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+}
+
+.eye-photo-wrap img {
+  transition: filter 0.65s ease;
+}
+
+.eye-photo-wrap.is-warm img {
+  filter: sepia(0.24) brightness(1.08) contrast(1.02);
+}
+
+/* 第四現場古街道圖側欄：動態平移縮放（座標確認前不顯示編號框） */
+.old-map-viewport {
+  position: relative;
+  width: 100%;
+  height: 80vh;
+  max-width: 680px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.old-map-mover {
+  transform-origin: center center;
+  transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.old-map-mover img {
+  max-height: 76vh;
+  width: auto;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   第五現場・拆：報刊大字排版側欄 ＋ 全螢幕掀開屋頂互動台
+   ========================================================================== */
+
+.broadsheet-plate {
+  width: 100%;
+  max-width: 520px;
+  padding: 28px 0;
+  border-top: 2px solid var(--hairline-dark);
+  border-bottom: 1px solid var(--hairline-dark);
+}
+
+.is-light-chapter .broadsheet-plate {
+  border-top-color: var(--hairline);
+  border-bottom-color: var(--hairline);
+}
+
+.bs-date {
+  display: block;
+  font-family: var(--sans);
+  font-size: 14px;
+  letter-spacing: 0.16em;
+  color: var(--red);
+  margin-bottom: 14px;
+}
+
+.bs-paper {
+  font-family: var(--serif);
+  font-size: clamp(36px, 4.4vw, 56px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+  margin: 0 0 18px;
+}
+
+.bs-headline {
+  font-family: var(--serif);
+  font-size: clamp(20px, 2vw, 26px);
+  line-height: 1.55;
+  margin: 0;
+  color: var(--muted-light);
+}
+
+.is-light-chapter .bs-headline {
+  color: var(--muted);
+}
+
+/* 全螢幕掀開屋頂互動台 */
+.roof-stage {
+  position: relative;
+  width: 100%;
+  height: 72vh;
+  min-height: 360px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--paper);
+}
+
+.roof-photo-bay {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.roof-half {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  z-index: 3;
+  background-color: var(--ink-bg);
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(241, 236, 227, 0.03) 0,
+    rgba(241, 236, 227, 0.03) 2px,
+    transparent 2px,
+    transparent 56px
+  );
+  will-change: transform;
+  transition: transform 0.12s linear;
+}
+
+.roof-half.is-left {
+  left: 0;
+  border-right: 1px solid rgba(241, 236, 227, 0.12);
+}
+
+.roof-half.is-right {
+  right: 0;
+  border-left: 1px solid rgba(241, 236, 227, 0.12);
+}
+
+.roof-slider-wrap {
+  width: 100%;
+  max-width: 420px;
+  margin: 24px auto 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.roof-range {
+  width: 100%;
+  accent-color: var(--red);
+  cursor: ew-resize;
+}
+
+/* 第五現場屋頂拉開後整章轉為紙色 #f3efe7 */
+#ch-s5.is-daylight {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+#ch-s5.is-daylight .frame-cover.is-dark,
+#ch-s5.is-daylight .frame-sidecar.is-dark,
+#ch-s5.is-daylight .frame-stage.is-dark {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+#ch-s5.is-daylight .cover-char {
+  color: var(--red);
+  border-right-color: var(--hairline);
+}
+
+#ch-s5.is-daylight .cover-lead,
+#ch-s5.is-daylight .sc-step-sub,
+#ch-s5.is-daylight .stage-hint,
+#ch-s5.is-daylight .exhibit-tag,
+#ch-s5.is-daylight .bs-headline {
+  color: var(--muted);
+}
+
+#ch-s5.is-daylight .broadsheet-plate {
+  border-top-color: var(--hairline);
+  border-bottom-color: var(--hairline);
+}
+
+/* ==========================================================================
+   彈窗與放大燈箱（無圓角卡片、無厚陰影，純紙色／墨色背景）
+   ========================================================================== */
+
+.modal-root,
+.lightbox-root {
+  position: fixed;
+  inset: 0;
+  z-index: 150;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.modal-root[hidden],
+.lightbox-root[hidden] {
+  display: none;
+}
+
+.modal-backdrop,
+.lb-backdrop {
+  position: absolute;
+  inset: 0;
+  background: rgba(23, 21, 19, 0.86);
+}
+
+.modal-dialog {
+  position: relative;
+  z-index: 2;
+  width: min(92vw, 680px);
+  max-height: 86vh;
+  overflow-y: auto;
+  background: var(--paper);
+  color: var(--ink);
+  padding: 36px 40px;
+}
+
+.modal-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--hairline);
+  margin-bottom: 22px;
+}
+
+.modal-head h3 {
+  font-family: var(--serif);
+  font-size: 24px;
+  margin: 0 0 4px;
+}
+
+.lb-box {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  max-width: 94vw;
+  max-height: 92vh;
+  padding: 28px 32px;
+  background: var(--paper);
+  color: var(--ink);
+}
+
+.lb-close {
+  align-self: flex-end;
+}
+
+.lb-stage img {
+  max-height: 76vh;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
+/* ==========================================================================
+   響應式：平板與手機（390×844 與 <= 900px）
+   ========================================================================== */
+
+@media (max-width: 900px) {
+  .chapter-rail {
+    right: 6px;
+    gap: 10px;
+  }
+
+  .rail-btn {
+    width: 24px;
+    height: 24px;
+    font-size: 12px;
+  }
+
+  .rail-btn.is-active::after {
+    right: -4px;
+    width: 4px;
+  }
+
+  .frame-cover {
+    padding: 64px 40px 64px 24px;
+  }
+
+  .cover-inner {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+
+  .cover-char {
+    writing-mode: horizontal-tb;
+    border-right: 0;
+    border-bottom: 1px solid var(--hairline);
+    padding: 0 0 12px;
+    width: fit-content;
+  }
+
+  .frame-cover.is-dark .cover-char,
+  .frame-cover.is-photo-cover .cover-char {
+    border-bottom-color: var(--hairline-dark);
+  }
+
+  .frame-media.is-hero-cover .media-canvas {
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 42px 40px 20px;
+    gap: 20px;
+  }
+
+  .frame-media.is-hero-cover .media-canvas::after {
+    display: none;
+  }
+
+  .hero-title-block {
+    position: static;
+    transform: none;
+    max-width: 100%;
+    order: 2;
+  }
+
+  .hero-title-block h1 {
+    white-space: normal;
+  }
+
+  .hero-map-tag {
+    position: static;
+    align-self: flex-start;
+    order: 3;
+  }
+
+  .frame-media.is-landscape .media-canvas,
+  .frame-media.is-portrait-plate .media-canvas {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 48px 36px 48px 20px;
+    gap: 20px;
+  }
+
+  .media-scrim {
+    display: none;
+  }
+
+  .media-overlay {
+    position: static;
+    max-width: 100%;
+    color: var(--ink);
+  }
+
+  .media-overlay h2,
+  .media-overlay p {
+    color: var(--ink);
+  }
+
+  .media-overlay .exhibit-tag {
+    color: var(--muted);
+  }
+
+  .frame-sidecar {
+    flex-direction: column;
+  }
+
+  .sc-media {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 44vh;
+    flex: none;
+    z-index: 5;
+    padding: 16px 34px 14px 16px;
+    background: var(--paper);
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .is-dark-chapter .sc-media,
+  .frame-sidecar.is-dark .sc-media {
+    background: var(--ink-bg);
+    border-bottom-color: var(--hairline-dark);
+  }
+
+  .is-light-override .sc-media,
+  #ch-s5.is-daylight .sc-media {
+    background: var(--paper);
+    border-bottom-color: var(--hairline);
+  }
+
+  .sc-slide {
+    padding: 14px 32px 12px 14px;
+  }
+
+  .sc-slide img {
+    max-height: 32vh;
+  }
+
+  .sc-narrative {
+    width: 100%;
+    flex: none;
+    padding: 12px 38px 40px 20px;
+  }
+
+  .sc-step {
+    min-height: 52vh;
+    padding: 32px 0;
+    scroll-margin-top: 46vh;
+  }
+
+  .frame-stage {
+    padding: 36px 46px 28px 18px;
+  }
+
+  .frame-text {
+    padding: 64px 38px 64px 20px;
+  }
+
+  .two-col-text,
+  .s1-three-cols,
+  .s3-sz-two-col,
+  .s3-merged-grid,
+  .s3-guide-list,
+  .al-pair {
+    grid-template-columns: 1fr;
+    gap: 28px;
+  }
+
+  .s3-cover .cover-inner {
+    grid-template-columns: 1fr;
+    justify-content: start;
+  }
+
+  .s3-sz-right {
+    justify-content: center;
+    padding-left: 0;
+  }
+
+  .s3-sz-doc-box img {
+    height: auto;
+    max-height: 60vh;
+    max-width: 100%;
+  }
+
+  .s3-sz-callout-left {
+    position: static;
+    transform: none;
+    margin-top: 10px;
+  }
+
+  .s3-sz-callout-line {
+    display: none;
+  }
+
+  .s3-sz-callout-text {
+    text-align: center;
+  }
+
+  .book-columns {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .old-map-viewport {
+    height: 36vh;
+  }
+
+  .old-map-mover img {
+    max-height: 34vh;
+  }
+
+  .merchant-crop-img {
+    width: 150px;
+    height: 220px;
+  }
+
+  .s1-stage {
+    max-height: 38vh;
+  }
+
+  .bs-paper {
+    font-size: 30px;
+  }
+
+  .roof-stage {
+    height: 54vh;
+    min-height: 280px;
+  }
+}
+
+/* ==========================================================================
+   減少動態效果（prefers-reduced-motion）完整支援
+   ========================================================================== */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  .story-frame,
+  .sc-slide,
+  .sc-step,
+  .s1-world,
+  .old-map-mover,
+  .roof-half,
+  .story-chapter,
+  .eye-photo-wrap img,
+  .progress-fill {
+    transition: none !important;
+  }
+  .story-frame {
+    opacity: 1 !important;
+  }
+}
+
+/* ===== 第五現場：屋瓦碎裂（上一版：往外飛散）===== */
+.roof-stage.is-photo {
+  display: block;
+  height: auto;
+  min-height: 0;
+  aspect-ratio: 3 / 2;
+  width: min(100%, calc(66vh * 1.5));
+  margin: 0 auto;
+  background: #111;
+  perspective: 900px;
+  perspective-origin: 50% 35%;
+  --o: 0;
+}
+.roof-stage.is-photo .roof-street {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 1;
+  transform: scale(calc(1.06 - var(--o) * 0.06));
+  transition: transform 0.12s linear;
+}
+.roof-shard {
+  position: absolute;
+  inset: 0;
+  background-image: url("../assets/student/s5_roof_cover.jpg");
+  background-size: cover;
+  background-position: center;
+  backface-visibility: hidden;
+  will-change: transform, opacity;
+  transition: transform 0.1s linear, opacity 0.1s linear;
+}
+.roof-cap {
+  margin: 12px 0 0;
+  text-align: center;
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--muted, #a99f92);
+}
+@media (prefers-reduced-motion: reduce) {
+  .roof-shard, .roof-stage.is-photo .roof-street { transition: none; }
+}
+
+/* 錘子滑桿 */
+.roof-range {
+  -webkit-appearance: none;
+  appearance: none;
+  background: transparent;
+  height: 52px;
+  cursor: grab;
+  --pct: 0%;
+  --hrot: -35deg;
+}
+.roof-range:active { cursor: grabbing; }
+.roof-range::-webkit-slider-runnable-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--red, #a63a28) var(--pct), rgba(128, 128, 128, 0.35) var(--pct));
+}
+.roof-range::-moz-range-track {
+  height: 8px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, var(--red, #a63a28) var(--pct), rgba(128, 128, 128, 0.35) var(--pct));
+}
+.roof-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 48px;
+  height: 48px;
+  margin-top: -20px;
+  border: 0;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%2221.5%22%20y%3D%2215%22%20width%3D%225%22%20height%3D%2231%22%20rx%3D%222.5%22%20fill%3D%22%23a9763f%22/%3E%3Crect%20x%3D%2223%22%20y%3D%2217%22%20width%3D%221.4%22%20height%3D%2227%22%20rx%3D%22.7%22%20fill%3D%22%23c99a62%22/%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%2235%22%20height%3D%2213%22%20rx%3D%222.5%22%20fill%3D%22%236b717a%22/%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%2235%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23a3a9b3%22/%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%227%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%234a4f57%22/%3E%3Cpath%20d%3D%22M41%206.5Q47.5%208.5%2046.5%2014.5L41%2014.5Z%22%20fill%3D%22%235c626b%22/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(var(--hrot));
+  filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.5));
+}
+.roof-range::-moz-range-thumb {
+  width: 48px;
+  height: 48px;
+  border: 0;
+  border-radius: 0;
+  background: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%2048%2048%22%3E%3Crect%20x%3D%2221.5%22%20y%3D%2215%22%20width%3D%225%22%20height%3D%2231%22%20rx%3D%222.5%22%20fill%3D%22%23a9763f%22/%3E%3Crect%20x%3D%2223%22%20y%3D%2217%22%20width%3D%221.4%22%20height%3D%2227%22%20rx%3D%22.7%22%20fill%3D%22%23c99a62%22/%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%2235%22%20height%3D%2213%22%20rx%3D%222.5%22%20fill%3D%22%236b717a%22/%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%2235%22%20height%3D%224%22%20rx%3D%222%22%20fill%3D%22%23a3a9b3%22/%3E%3Crect%20x%3D%226%22%20y%3D%225%22%20width%3D%227%22%20height%3D%2213%22%20rx%3D%222%22%20fill%3D%22%234a4f57%22/%3E%3Cpath%20d%3D%22M41%206.5Q47.5%208.5%2046.5%2014.5L41%2014.5Z%22%20fill%3D%22%235c626b%22/%3E%3C/svg%3E") center / contain no-repeat;
+  transform: rotate(var(--hrot));
+}
+
+/* 終幕今日照片（長源醫院、天后宮）：兩張統一滿版同尺寸，前後相接無留白 */
+.frame-media.finale-photo .media-canvas {
+  height: 100svh;
+  background: #1c1a17;
+}
+.frame-media.finale-photo .media-img {
+  width: 100%;
+  height: 100svh;
+  max-width: none !important;
+  max-height: none;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* 結束頁：展名右下方的朱印（密室解謎遊戲入口；QR Code 以朱色印於雙線印框） */
+.colophon-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  gap: 32px;
+  margin-bottom: 36px;
+}
+.colophon-head .colophon-title {
+  margin: 0;
+}
+.game-seal {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  flex: none;
+  text-decoration: none;
+  transform: rotate(-2deg);
+  transition: transform 0.4s ease;
+}
+.game-seal:hover,
+.game-seal:focus-visible {
+  transform: rotate(0deg);
+}
+.game-seal-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-top: 6px;
+  writing-mode: vertical-rl;
+  font-family: var(--serif);
+}
+.game-seal-name {
+  font-size: 15px;
+  letter-spacing: 0.35em;
+  color: var(--red);
+}
+.game-seal-hint {
+  font-size: 11px;
+  letter-spacing: 0.3em;
+  color: var(--muted);
+}
+.game-seal-stamp {
+  display: block;
+  padding: 5px;
+  border: 2px solid var(--red);
+  background: rgba(255, 252, 245, 0.6);
+}
+.game-seal-inner {
+  display: block;
+  width: 132px;
+  padding: 13px;
+  border: 1px solid var(--red);
+}
+.game-seal .game-qr-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.game-seal .game-qr-svg path {
+  stroke: var(--red);
+}
+
+/* 文字畫格小標（例：紙・雙重壓力） */
+.text-title {
+  font-family: var(--serif);
+  font-size: clamp(28px, 2.8vw, 38px);
+  font-weight: 600;
+  line-height: 1.32;
+  margin: 0 0 40px;
+}
